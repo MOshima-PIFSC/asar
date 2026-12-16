@@ -63,7 +63,7 @@ inclusion via \code{\link[=create_tables_doc]{create_tables_doc()}} and \code{\l
 Each element of \code{bridge_models} is filtered to aggregate time-series rows
 (\code{era == "time"}) to extract spawning biomass (\code{spawning_biomass}) and
 fishing mortality (\code{fishing_mortality}) trajectories alongside terminal-year
-point estimates. The resulting \code{{gt}} summary table and \code{{ggplot2}} two-panel
+point estimates. The resulting \code{gt} summary table and \code{ggplot2} two-panel
 trajectory plot are saved in the standard \code{rda} list structure expected by
 \code{asar}.
 }

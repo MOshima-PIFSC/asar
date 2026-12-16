@@ -1,3 +1,5 @@
+utils::globalVariables(c("Model", "Quantity", "year", "estimate"))
+
 #' Create standardized bridging analysis table and figure RDA files
 #'
 #' Compiles a named list of standardized model output data frames (such as those
@@ -39,7 +41,7 @@
 #' Each element of `bridge_models` is filtered to aggregate time-series rows
 #' (`era == "time"`) to extract spawning biomass (`spawning_biomass`) and
 #' fishing mortality (`fishing_mortality`) trajectories alongside terminal-year
-#' point estimates. The resulting `{gt}` summary table and `{ggplot2}` two-panel
+#' point estimates. The resulting `gt` summary table and `ggplot2` two-panel
 #' trajectory plot are saved in the standard `rda` list structure expected by
 #' `asar`.
 #'
@@ -91,11 +93,9 @@ create_bridging_rda <- function(
   summary_rows <- list()
 
   for (i in seq_along(bridge_models)) {
-    mod_df <- bridge_models[[i]] |>
-      dplyr::mutate(
-        estimate = suppressWarnings(as.numeric(estimate)),
-        year = suppressWarnings(as.numeric(year))
-      )
+    mod_df <- bridge_models[[i]]
+    mod_df$estimate <- suppressWarnings(as.numeric(mod_df$estimate))
+    mod_df$year <- suppressWarnings(as.numeric(mod_df$year))
 
     # Filter aggregate time-series rows (not split by fleet/sex/season/age/area)
     factor_cols <- intersect(
@@ -107,29 +107,30 @@ create_bridging_rda <- function(
       mod_agg <- mod_agg[is.na(mod_agg[[fc]]), , drop = FALSE]
     }
 
-    time_rows <- mod_agg |>
-      dplyr::filter(era == "time" | (!is.na(year) & is.na(era)))
+    is_time <- (!is.na(mod_agg$era) & tolower(mod_agg$era) == "time") |
+      (!is.na(mod_agg$year) & is.na(mod_agg$era))
+    time_rows <- mod_agg[is_time, , drop = FALSE]
     end_yr <- if (nrow(time_rows) > 0) max(time_rows$year, na.rm = TRUE) else NA_real_
 
-    sb_ts <- time_rows |>
-      dplyr::filter(grepl("^spawning_biomass$", label), !is.na(estimate)) |>
-      dplyr::transmute(
-        step_order = i,
-        Model = step_names[i],
-        Quantity = "Spawning Biomass",
-        year = year,
-        estimate = estimate
-      )
+    sb_rows <- time_rows[grepl("^spawning_biomass$", time_rows$label) & !is.na(time_rows$estimate), , drop = FALSE]
+    sb_ts <- data.frame(
+      step_order = rep(i, nrow(sb_rows)),
+      Model = rep(step_names[i], nrow(sb_rows)),
+      Quantity = rep("Spawning Biomass", nrow(sb_rows)),
+      year = sb_rows$year,
+      estimate = sb_rows$estimate,
+      stringsAsFactors = FALSE
+    )
 
-    f_ts <- time_rows |>
-      dplyr::filter(grepl("^fishing_mortality$", label), !is.na(estimate)) |>
-      dplyr::transmute(
-        step_order = i,
-        Model = step_names[i],
-        Quantity = "Fishing Mortality",
-        year = year,
-        estimate = estimate
-      )
+    f_rows <- time_rows[grepl("^fishing_mortality$", time_rows$label) & !is.na(time_rows$estimate), , drop = FALSE]
+    f_ts <- data.frame(
+      step_order = rep(i, nrow(f_rows)),
+      Model = rep(step_names[i], nrow(f_rows)),
+      Quantity = rep("Fishing Mortality", nrow(f_rows)),
+      year = f_rows$year,
+      estimate = f_rows$estimate,
+      stringsAsFactors = FALSE
+    )
 
     ts_list[[i]] <- dplyr::bind_rows(sb_ts, f_ts)
 
@@ -148,11 +149,9 @@ create_bridging_rda <- function(
   }
 
   summary_df <- dplyr::bind_rows(summary_rows)
-  ts_df <- dplyr::bind_rows(ts_list) |>
-    dplyr::mutate(
-      Model = factor(Model, levels = step_names),
-      Quantity = factor(Quantity, levels = c("Spawning Biomass", "Fishing Mortality"))
-    )
+  ts_df <- dplyr::bind_rows(ts_list)
+  ts_df$Model <- factor(ts_df$Model, levels = step_names)
+  ts_df$Quantity <- factor(ts_df$Quantity, levels = c("Spawning Biomass", "Fishing Mortality"))
 
   summary_df[] <- lapply(summary_df, function(col) {
     if (all(is.na(col))) rep("-", length(col)) else ifelse(is.na(col), "-", as.character(col))
