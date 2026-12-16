@@ -2,6 +2,10 @@
 
 <!-- For each of the following subsections, please describe the results for the base model. -->
 
+### Bridging Results {#sec-bridging-results}
+
+<!--- Summarize how each sequential bridge run influenced estimated spawning biomass, fishing mortality, recruitment scale, and key reference points relative to the previous assessment. --->
+
 ### Parameter Estimates {#sec-parameter-estimates}
 
 

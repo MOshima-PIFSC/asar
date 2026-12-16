@@ -10,4 +10,20 @@
 
 ## Bridging {#sec-bridging}
 
-<!--- Briefly describe the bridging analysis performed to the previous assessment. --->
+<!--- Document the sequential bridge runs used to transition from the previous accepted base model to the current base model (referencing `@tbl-bridging_steps` and `@fig-bridging_comparison` when generated via `asar::create_bridging_rda()`). --->
+
+### Software and Platform Transition {#sec-bridge-software}
+
+<!--- Describe any modeling platform or executable version updates applied to the previous base model and verify consistency of outputs prior to structural/data changes. --->
+
+### Historical Data and Fleet Structure Revisions {#sec-bridge-data-fleets}
+
+<!--- Describe sequential updates to historical catch reconstructions, fleet/survey definitions, index standardizations, or composition processing over the previous assessment timeframe. --->
+
+### Parameterization and Structural Updates {#sec-bridge-parameters}
+
+<!--- Describe sequential changes to biological parameters (growth, maturity, natural mortality), selectivity functional forms/time blocks, stock-recruitment settings, or data weighting. --->
+
+### Terminal Year Data Extension {#sec-bridge-data-extension}
+
+<!--- Describe the extension of catch, abundance index, and composition time series through the current terminal year to arrive at the candidate base model. --->
