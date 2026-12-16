@@ -29,4 +29,8 @@ Is this required if there are no "deficiencies"? -->
 
 ### Key Assumptions and Structural Choices {#sec-assumptions}
 
-<!-- Evidence of search for balance between model realism and parsimony. Key model assumptions and structural choices (e.g., asymptotic vs. domed selectivities, constant vs. time-varying selectivities). Summary of alternate model configurations that were examined but rejected. This is not required for an update assessment.### Bridging analysis -->
+<!-- Evidence of search for balance between model realism and parsimony. Key model assumptions and structural choices (e.g., asymptotic vs. domed selectivities, constant vs. time-varying selectivities). Summary of alternate model configurations that were examined but rejected. This is not required for an update assessment. -->
+
+### Bridging Analysis {#sec-pfmc-bridging}
+
+<!-- Stepwise sequence of bridge runs transitioning from the most recent adopted assessment to the proposed base model (software version, historical data/fleet updates, structural/parameter changes, and new data years). -->

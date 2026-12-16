@@ -1,5 +1,8 @@
 ## Base Model Results {#sec-base-model-results}
 
+### Bridging Results {#sec-pfmc-bridging-results}
+
+<!-- Quantitative comparison of spawning biomass, fishing mortality/exploitation rate, and key reference points across sequential bridging steps from the previous assessment. -->
 
 ### Parameter Estimates {#sec-parameter-estimates}
 
