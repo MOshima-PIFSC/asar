@@ -21,6 +21,7 @@ Flextable
 GenSI
 Gertseva
 Hardcoding
+ISC
 LBody
 LaTex
 Langseth
@@ -38,8 +39,10 @@ Overleaf's
 PCFL
 PFMC's
 PIFSC
+POSIXct
 Pandoc
 Pomatomus
+Preformatted
 Quillback
 RDA
 README
@@ -59,10 +62,12 @@ SSC
 SWA
 SWFSC
 Strikethrough
+Sys
 TOC
 TinyTeX
 UA
 Vladlena
+YYYY
 ak
 asis
 assmt
@@ -93,6 +98,7 @@ gpath
 hardcoding
 href
 is’
+isc
 jpg
 knitr
 kobe
