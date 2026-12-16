@@ -1,28 +1,53 @@
-#' Create Standardized Bridging Analysis Table and Figure `.rda` Files
+#' Create standardized bridging analysis table and figure RDA files
 #'
 #' Compiles a named list of standardized model output data frames (such as those
 #' produced by `stockplotr::convert_output()`) representing sequential bridging
 #' steps from a previous assessment to a new base model, and exports
-#' `asar`-compatible `.rda` files into `tables/` and `figures/` for automatic
+#' `asar`-compatible RDA files into `tables/` and `figures/` for automatic
 #' inclusion via [create_tables_doc()] and [create_figures_doc()].
 #'
-#' @param bridge_models Named list of standardized model output `data.frame`s
-#'   (matching the `stockplotr::convert_output()` schema with columns `label`,
+#' @param bridge_models Named list. Standardized model output `data.frame`s
+#'   matching the `stockplotr::convert_output()` schema (columns `label`,
 #'   `year`, `era`, `estimate`, `uncertainty`, and factor columns). List names
-#'   are used as ordered step labels.
-#' @param step_descriptions Optional character vector (same length as
-#'   `bridge_models`) describing what changed in each sequential bridge run.
+#'   are used as ordered step labels. Required.
+#' @param step_descriptions Character vector or `NULL`. Descriptions of what
+#'   changed in each sequential bridge run (must match the length of
+#'   `bridge_models` when supplied).
+#'
+#' Default: `r paste(deparse(formals(create_bridging_rda)[["step_descriptions"]]), collapse = " ")`
+#'
 #' @param out_dir Path. Parent directory where `tables/` and `figures/`
-#'   subdirectories will be created/populated. Defaults to `getwd()`.
+#'   subdirectories are created or populated.
+#'
+#' Default: `r paste(deparse(formals(create_bridging_rda)[["out_dir"]]), collapse = " ")`
+#'
 #' @param table_caption String. Caption for the bridging steps summary table.
+#'
+#' Default: `r paste(deparse(formals(create_bridging_rda)[["table_caption"]]), collapse = " ")`
+#'
 #' @param figure_caption String. Caption for the stepwise spawning biomass and
 #'   fishing mortality comparison figure.
-#' @param figure_alt_text String. Accessible alternative text describing the
-#'   bridging figure for Section 508 compliance.
 #'
-#' @returns Invisibly returns a list containing `table_rda` and `figure_rda`
-#'   objects written to `tables/bridging_steps_table.rda` and
-#'   `figures/bridging_comparison_figure.rda`.
+#' Default: `r paste(deparse(formals(create_bridging_rda)[["figure_caption"]]), collapse = " ")`
+#'
+#' @param figure_alt_text String. Alternative text describing the bridging
+#'   figure for PDF accessibility.
+#'
+#' Default: `r paste(deparse(formals(create_bridging_rda)[["figure_alt_text"]]), collapse = " ")`
+#'
+#' @details
+#' Each element of `bridge_models` is filtered to aggregate time-series rows
+#' (`era == "time"`) to extract spawning biomass (`spawning_biomass`) and
+#' fishing mortality (`fishing_mortality`) trajectories alongside terminal-year
+#' point estimates. The resulting `{gt}` summary table and `{ggplot2}` two-panel
+#' trajectory plot are saved in the standard `rda` list structure expected by
+#' `asar`.
+#'
+#' @returns Invisibly returns a named list containing `table_rda` and
+#'   `figure_rda`. Writes `tables/bridging_steps_table.rda` and
+#'   `figures/bridging_comparison_figure.rda` inside `out_dir`.
+#'
+#' @seealso [create_tables_doc()], [create_figures_doc()], [create_template()]
 #' @export
 #'
 #' @examples
@@ -41,13 +66,12 @@
 #' )
 #' }
 create_bridging_rda <- function(
-  bridge_models,
-  step_descriptions = NULL,
-  out_dir = getwd(),
-  table_caption = "Sequential bridging steps from the previous assessment model to the current base model, with terminal-year spawning biomass and fishing mortality estimates.",
-  figure_caption = "Comparison of spawning biomass (top) and fishing mortality (bottom) time series across sequential bridging steps.",
-  figure_alt_text = "Two-panel line plot comparing spawning biomass and fishing mortality trajectories across sequential model bridging runs."
-) {
+    bridge_models,
+    step_descriptions = NULL,
+    out_dir = getwd(),
+    table_caption = "Sequential bridging steps from the previous assessment model to the current base model, with terminal-year spawning biomass and fishing mortality estimates.",
+    figure_caption = "Comparison of spawning biomass (top) and fishing mortality (bottom) time series across sequential bridging steps.",
+    figure_alt_text = "Two-panel line plot comparing spawning biomass and fishing mortality trajectories across sequential model bridging runs.") {
   if (!is.list(bridge_models) || length(bridge_models) < 2 || is.null(names(bridge_models))) {
     cli::cli_abort("{.var bridge_models} must be a named list of at least 2 standardized model output data frames.")
   }
@@ -110,7 +134,7 @@ create_bridging_rda <- function(
     ts_list[[i]] <- dplyr::bind_rows(sb_ts, f_ts)
 
     sb_end <- sb_ts$estimate[sb_ts$year == end_yr][1]
-    f_end  <- f_ts$estimate[f_ts$year == end_yr][1]
+    f_end <- f_ts$estimate[f_ts$year == end_yr][1]
 
     summary_rows[[i]] <- data.frame(
       Step = i,
@@ -130,6 +154,9 @@ create_bridging_rda <- function(
       Quantity = factor(Quantity, levels = c("Spawning Biomass", "Fishing Mortality"))
     )
 
+  summary_df[] <- lapply(summary_df, function(col) {
+    if (all(is.na(col))) rep("-", length(col)) else ifelse(is.na(col), "-", as.character(col))
+  })
   # Build gt summary table
   bridge_gt <- summary_df |>
     gt::gt() |>
@@ -140,8 +167,7 @@ create_bridging_rda <- function(
       Terminal_Year = "End Year",
       Terminal_SB = "Terminal SB",
       Terminal_F = "Terminal F"
-    ) |>
-    gt::sub_missing(missing_text = "-")
+    )
 
   # Build ggplot comparison figure
   bridge_plot <- ggplot2::ggplot(
