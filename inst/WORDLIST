@@ -42,6 +42,8 @@ PIFSC
 POSIXct
 Pandoc
 Pomatomus
+Posit
+Posit's
 Preformatted
 Quillback
 RDA
@@ -64,8 +66,10 @@ SWFSC
 Strikethrough
 Sys
 TOC
+Tidyverse
 TinyTeX
 UA
+USWC
 Vladlena
 YYYY
 ak
@@ -90,6 +94,7 @@ findability
 flextable
 flextables
 frac
+gargle
 getwd
 gls
 goa
